@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción de Ventas BigMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --background: #0B0F19;
+            --surface: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --success: #10B981;
+            --error: #EF4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top left, #1E1B4B 0%, var(--background) 70%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #A5B4FC 0%, #818CF8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-container {
+            grid-column: span 2;
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .btn-container {
+                grid-column: span 1;
+            }
+        }
+
+        button {
+            background: var(--primary);
+            color: #FFF;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 2.5rem;
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .result-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .result-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--success);
+        }
+
+        .error-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--error);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ventas de BigMart Outlet</h1>
+        <p class="subtitle">Modelo de Regresión Avanzado para Pronóstico de Ventas de Productos</p>
+        
+        <form action="/predict" method="POST">
+            <div class="form-group">
+                <label for="item_weight">Peso del Producto (Item_Weight) [kg]</label>
+                <input type="number" step="0.001" id="item_weight" name="item_weight" required
+                       value="{{ form_values.get('item_weight', '') if form_values else '12.8' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="item_fat_content">Contenido de Grasa (Item_Fat_Content)</label>
+                <select id="item_fat_content" name="item_fat_content" required>
+                    <option value="Low Fat" {% if form_values and form_values.get('item_fat_content') == 'Low Fat' %}selected{% endif %}>Low Fat</option>
+                    <option value="Regular" {% if form_values and form_values.get('item_fat_content') == 'Regular' %}selected{% endif %}>Regular</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="item_visibility">Visibilidad del Producto (Item_Visibility) [0.0 - 1.0]</label>
+                <input type="number" step="0.000001" id="item_visibility" name="item_visibility" required
+                       value="{{ form_values.get('item_visibility', '') if form_values else '0.06' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="item_type">Categoría del Producto (Item_Type)</label>
+                <select id="item_type" name="item_type" required>
+                    {% for cat in ['Baking Goods', 'Breads', 'Breakfast', 'Canned', 'Dairy', 'Frozen Foods', 'Fruits and Vegetables', 'Hard Drinks', 'Health and Hygiene', 'Household', 'Meat', 'Others', 'Seafood', 'Snack Foods', 'Soft Drinks', 'Starchy Foods'] %}
+                        <option value="{{ cat }}" {% if form_values and form_values.get('item_type') == cat %}selected{% elif not form_values and cat == 'Snack Foods' %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="item_mrp">Precio Máximo al Público (Item_MRP) [$]</label>
+                <input type="number" step="0.01" id="item_mrp" name="item_mrp" required
+                       value="{{ form_values.get('item_mrp', '') if form_values else '140.0' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="outlet_identifier">Identificador de Tienda (Outlet_Identifier)</label>
+                <select id="outlet_identifier" name="outlet_identifier" required>
+                    {% for out in ['OUT010', 'OUT013', 'OUT017', 'OUT018', 'OUT019', 'OUT027', 'OUT035', 'OUT045', 'OUT046', 'OUT049'] %}
+                        <option value="{{ out }}" {% if form_values and form_values.get('outlet_identifier') == out %}selected{% elif not form_values and out == 'OUT027' %}selected{% endif %}>{{ out }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="outlet_establishment_year">Año de Establecimiento (Outlet_Establishment_Year)</label>
+                <input type="number" id="outlet_establishment_year" name="outlet_establishment_year" required
+                       value="{{ form_values.get('outlet_establishment_year', '') if form_values else '1985' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="outlet_size">Tamaño de la Tienda (Outlet_Size)</label>
+                <select id="outlet_size" name="outlet_size" required>
+                    <option value="Small" {% if form_values and form_values.get('outlet_size') == 'Small' %}selected{% endif %}>Small</option>
+                    <option value="Medium" {% if form_values and form_values.get('outlet_size') == 'Medium' %}selected{% elif not form_values %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if form_values and form_values.get('outlet_size') == 'High' %}selected{% endif %}>High</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="outlet_location_type">Tipo de Ubicación (Outlet_Location_Type)</label>
+                <select id="outlet_location_type" name="outlet_location_type" required>
+                    <option value="Tier 1" {% if form_values and form_values.get('outlet_location_type') == 'Tier 1' %}selected{% endif %}>Tier 1</option>
+                    <option value="Tier 2" {% if form_values and form_values.get('outlet_location_type') == 'Tier 2' %}selected{% endif %}>Tier 2</option>
+                    <option value="Tier 3" {% if form_values and form_values.get('outlet_location_type') == 'Tier 3' %}selected{% elif not form_values %}selected{% endif %}>Tier 3</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="outlet_type">Tipo de Establecimiento (Outlet_Type)</label>
+                <select id="outlet_type" name="outlet_type" required>
+                    <option value="Grocery Store" {% if form_values and form_values.get('outlet_type') == 'Grocery Store' %}selected{% endif %}>Grocery Store</option>
+                    <option value="Supermarket Type1" {% if form_values and form_values.get('outlet_type') == 'Supermarket Type1' %}selected{% elif not form_values %}selected{% endif %}>Supermarket Type1</option>
+                    <option value="Supermarket Type2" {% if form_values and form_values.get('outlet_type') == 'Supermarket Type2' %}selected{% endif %}>Supermarket Type2</option>
+                    <option value="Supermarket Type3" {% if form_values and form_values.get('outlet_type') == 'Supermarket Type3' %}selected{% endif %}>Supermarket Type3</option>
+                </select>
+            </div>
+            
+            <div class="btn-container">
+                <button type="submit">Calcular Ventas Predichas</button>
+            </div>
+        </form>
+
+        {% if prediction %}
+        <div class="result-container result-success">
+            <div class="result-title">Ventas Predichas para el Producto</div>
+            <div class="result-value">{{ prediction }}</div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="result-container result-error">
+            <div class="result-title">Error en la Solicitud</div>
+            <div class="error-value">{{ error }}</div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
